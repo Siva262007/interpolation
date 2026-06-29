@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Interpolation Search</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f8;
+        display: flex;
+        justify-content: center;
+        padding: 40px;
+    }
+    .container {
+        background: #fff;
+        padding: 30px 40px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        width: 420px;
+    }
+    h2 {
+        text-align: center;
+        color: #2c3e50;
+    }
+    label {
+        display: block;
+        margin-top: 15px;
+        font-weight: bold;
+        color: #34495e;
+    }
+    input[type="number"], input[type="text"] {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        box-sizing: border-box;
+    }
+    button {
+        margin-top: 20px;
+        width: 100%;
+        padding: 10px;
+        background: #2980b9;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+    button:hover {
+        background: #1f618d;
+    }
+    #result {
+        margin-top: 20px;
+        padding: 12px;
+        border-radius: 5px;
+        font-weight: bold;
+        text-align: center;
+        display: none;
+    }
+    .found {
+        background: #d4efdf;
+        color: #1e8449;
+        display: block !important;
+    }
+    .not-found {
+        background: #fadbd8;
+        color: #c0392b;
+        display: block !important;
+    }
+    .sorted-array {
+        margin-top: 10px;
+        font-size: 14px;
+        color: #555;
+        word-wrap: break-word;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Interpolation Search</h2>
+
+    <label for="arrayInput">Enter numbers (separated by spaces):</label>
+    <input type="text" id="arrayInput" placeholder="e.g. 50 10 30 20 60 40">
+
+    <label for="targetInput">Number to search for:</label>
+    <input type="number" id="targetInput" placeholder="e.g. 40">
+
+    <button onclick="runSearch()">Search</button>
+
+    <div class="sorted-array" id="sortedArrayDisplay"></div>
+    <div id="result"></div>
+</div>
+
+<script>
+function interpolationSearch(arr, target) {
+    let low = 0;
+    let high = arr.length - 1;
+
+    while (low <= high && target >= arr[low] && target <= arr[high]) {
+        if (low === high) {
+            return arr[low] === target ? low : -1;
+        }
+
+        // Estimate the position using the interpolation formula
+        let pos = low + Math.floor(
+            ((target - arr[low]) * (high - low)) / (arr[high] - arr[low])
+        );
+
+        if (arr[pos] === target) {
+            return pos;
+        } else if (arr[pos] < target) {
+            low = pos + 1;
+        } else {
+            high = pos - 1;
+        }
+    }
+    return -1;
+}
+
+function runSearch() {
+    const arrayInput = document.getElementById("arrayInput").value.trim();
+    const targetInput = document.getElementById("targetInput").value;
+    const resultDiv = document.getElementById("result");
+    const sortedDisplay = document.getElementById("sortedArrayDisplay");
+
+    if (!arrayInput || targetInput === "") {
+        resultDiv.className = "not-found";
+        resultDiv.textContent = "Please fill in both fields.";
+        return;
+    }
+
+    // Parse the array from input, convert to numbers, and sort it
+    let arr = arrayInput.split(/\s+/).map(Number);
+
+    if (arr.some(isNaN)) {
+        resultDiv.className = "not-found";
+        resultDiv.textContent = "Please enter valid numbers only.";
+        return;
+    }
+
+    arr.sort((a, b) => a - b);
+    const target = Number(targetInput);
+
+    sortedDisplay.textContent = "Sorted array: [" + arr.join(", ") + "]";
+
+    const index = interpolationSearch(arr, target);
+
+    if (index !== -1) {
+        resultDiv.className = "found";
+        resultDiv.textContent = `Element ${target} found at index ${index}`;
+    } else {
+        resultDiv.className = "not-found";
+        resultDiv.textContent = `Element ${target} not found in the array`;
+    }
+}
+</script>
+
+</body>
+</html>
